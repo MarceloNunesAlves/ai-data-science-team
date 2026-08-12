@@ -13,7 +13,7 @@ AI Pipeline Studio is a Streamlit app that centers your workflow around a visual
 ### Requirements
 - Python 3.10+
 - Dependencies from the project (installable via `pip install -e .`)
-- OpenAI API key (or Ollama if running local models)
+- An OpenAI or Anthropic (Claude) API key — or Ollama if running local models
 
 ### Install
 ```bash
@@ -43,7 +43,8 @@ You can convert a full-data project to metadata-only at any time.
 ![AI Pipeline Studio](../../img/apps/ai_pipeline_studio_app.jpg)
 
 ## Configuration Tips
-- Choose a model in the sidebar (OpenAI or Ollama).
+- Choose a provider and model in the sidebar (OpenAI, Anthropic/Claude, or Ollama).
+  Claude requires `langchain-anthropic` (`pip install langchain-anthropic`).
 - Enable short-term memory if you want multi-turn context.
 - Turn on verbose logs to debug agent failures (see `logs/`).
 - For large datasets, keep dataset caching off unless needed.

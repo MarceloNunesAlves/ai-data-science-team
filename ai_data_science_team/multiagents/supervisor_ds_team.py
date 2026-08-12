@@ -11,6 +11,13 @@ from langchain_core.runnables import RunnableLambda
 from langchain_core.utils.json import parse_json_markdown
 from langchain_openai import ChatOpenAI
 
+from ai_data_science_team.utils.llm import (
+    bind_temperature,
+    is_anthropic_chat_model,
+    make_anthropic_chat_model,
+    set_temperature,
+)
+
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import Checkpointer
 from langgraph.graph.message import add_messages
@@ -193,18 +200,20 @@ def make_supervisor_ds_team(
         return model_name in {"gpt-5.1-codex-mini"}
 
     if isinstance(model, str):
-        llm_kwargs: dict[str, object] = {"model": model, "temperature": temperature}
-        if _openai_requires_responses(model):
-            llm_kwargs["use_responses_api"] = True
-            llm_kwargs["output_version"] = "responses/v1"
-        llm = ChatOpenAI(**llm_kwargs)
+        if is_anthropic_chat_model(model):
+            # Claude models reject `temperature`, so it is not forwarded here.
+            llm = make_anthropic_chat_model(model)
+        else:
+            llm_kwargs: dict[str, object] = {"model": model, "temperature": temperature}
+            if _openai_requires_responses(model):
+                llm_kwargs["use_responses_api"] = True
+                llm_kwargs["output_version"] = "responses/v1"
+            llm = ChatOpenAI(**llm_kwargs)
     else:
         llm = model
-        # Best-effort: allow callers to pass an already-configured LLM
-        try:
-            llm.temperature = temperature
-        except Exception:
-            pass
+        # Best-effort: allow callers to pass an already-configured LLM.
+        # Skipped for providers that don't accept `temperature` (e.g. Claude).
+        set_temperature(llm, temperature)
 
     system_prompt = """
 You are a supervisor managing a data science team with these workers: {subagent_names}.
@@ -643,7 +652,7 @@ Examples:
                 "- If `mlflow_log` or `mlflow_tools` is true, set `mlflow` true.\n"
                 "- If `workflow` is true, you may also set common steps true (clean/eda/viz/model/evaluate).\n"
             )
-            intent_llm = llm.bind(temperature=1.0) if hasattr(llm, "bind") else llm
+            intent_llm = bind_temperature(llm, 1.0)
             raw = intent_llm.invoke(
                 [
                     SystemMessage(content=intent_prompt),

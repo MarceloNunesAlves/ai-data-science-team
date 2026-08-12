@@ -47,7 +47,7 @@ Full app docs: `apps/ai-pipeline-studio-app/README.md`
 
 ### Requirements
 - Python 3.10+
-- OpenAI API key (or Ollama for local models)
+- An API key for OpenAI or Anthropic (Claude) — or Ollama for local models
 
 ### Install the app and library
 Clone the repo and install in editable mode:
@@ -100,6 +100,35 @@ llm = ChatOpenAI(
     model_name="gpt-4.1-mini",
 )
 ```
+
+## Use Anthropic (Claude)
+
+Set your key (`export ANTHROPIC_API_KEY=...`) or pass `api_key` explicitly:
+
+```python
+from langchain_anthropic import ChatAnthropic
+
+llm = ChatAnthropic(
+    model="claude-opus-5",
+    max_tokens=16000,
+)
+```
+
+`max_tokens` matters: `ChatAnthropic` defaults to 1024 output tokens, which truncates
+the code and JSON the agents generate. The helper below applies a sane default:
+
+```python
+from ai_data_science_team.utils.llm import make_anthropic_chat_model
+
+llm = make_anthropic_chat_model()  # claude-opus-5, max_tokens=16000
+```
+
+Notes:
+- Do not set `temperature`, `top_p`, or `top_k` — current Claude models reject them.
+  Steer behavior through prompting instead.
+- Model ids are plain strings with no date suffix: `claude-opus-5`, `claude-sonnet-5`,
+  `claude-opus-4-8`, `claude-haiku-4-5`.
+- In AI Pipeline Studio, pick **Anthropic** under *Provider* in the sidebar.
 
 ## Use Ollama (Local LLM)
 

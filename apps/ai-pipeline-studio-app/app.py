@@ -28,6 +28,11 @@ try:
     from langchain_ollama import ChatOllama  # type: ignore
 except Exception:  # pragma: no cover - optional dependency
     ChatOllama = None
+
+try:
+    from anthropic import Anthropic  # type: ignore
+except Exception:  # pragma: no cover - optional dependency
+    Anthropic = None
 from langgraph.checkpoint.memory import MemorySaver
 
 from ai_data_science_team.agents.data_loader_tools_agent import DataLoaderToolsAgent
@@ -45,6 +50,11 @@ from ai_data_science_team.ml_agents.mlflow_tools_agent import MLflowToolsAgent
 from ai_data_science_team.ml_agents.model_evaluation_agent import ModelEvaluationAgent
 from ai_data_science_team.multiagents.supervisor_ds_team import make_supervisor_ds_team
 from ai_data_science_team.utils.pipeline import build_pipeline_snapshot
+from ai_data_science_team.utils.llm import (
+    ANTHROPIC_MODEL_CHOICES,
+    anthropic_is_available,
+    make_anthropic_chat_model,
+)
 
 APP_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TITLE = "AI Pipeline Studio"
@@ -4436,10 +4446,10 @@ with st.sidebar:
     st.header("LLM")
     llm_provider = st.selectbox(
         "Provider",
-        ["OpenAI", "Ollama"],
+        ["OpenAI", "Anthropic", "Ollama"],
         index=0,
         key="llm_provider",
-        help="Choose OpenAI (cloud) or Ollama (local).",
+        help="Choose OpenAI or Anthropic (Claude) in the cloud, or Ollama (local).",
     )
 
     ollama_base_url = None
@@ -4481,6 +4491,46 @@ with st.sidebar:
                 "gpt-5.2",
             ],
             key="openai_model_choice",
+        )
+    elif llm_provider == "Anthropic":
+        if not anthropic_is_available():
+            st.error(
+                "Claude support requires `langchain-anthropic`. Install it with `pip install langchain-anthropic`."
+            )
+            st.stop()
+
+        anthropic_key_input = st.text_input(
+            "Anthropic API key",
+            type="password",
+            value=st.session_state.get("ANTHROPIC_API_KEY") or "",
+            key="anthropic_api_key_input",
+            help="Required when using Claude models.",
+        )
+        anthropic_key = (anthropic_key_input or "").strip()
+        st.session_state["ANTHROPIC_API_KEY"] = anthropic_key
+
+        if anthropic_key:
+            try:
+                if Anthropic is None:
+                    raise RuntimeError(
+                        "The `anthropic` package is required to validate the key."
+                    )
+                _ = Anthropic(api_key=anthropic_key).models.list(limit=1)
+                key_status = "ok"
+                st.success("API Key is valid!")
+            except Exception as e:
+                key_status = "bad"
+                st.error(f"Invalid API Key: {e}")
+        else:
+            st.info(
+                "Please enter your Anthropic API key to proceed (or switch provider)."
+            )
+            st.stop()
+
+        model_choice = st.selectbox(
+            "Model",
+            ANTHROPIC_MODEL_CHOICES,
+            key="anthropic_model_choice",
         )
     else:
         if ChatOllama is None:
@@ -4885,7 +4935,10 @@ with st.sidebar:
 
 # LLM credentials are only required when running chat (Pipeline Studio + previews should still work).
 llm_provider_selected = st.session_state.get("llm_provider") or "OpenAI"
-resolved_api_key = (st.session_state.get("OPENAI_API_KEY") or "").strip() or None
+_api_key_session_key = (
+    "ANTHROPIC_API_KEY" if llm_provider_selected == "Anthropic" else "OPENAI_API_KEY"
+)
+resolved_api_key = (st.session_state.get(_api_key_session_key) or "").strip() or None
 resolved_ollama_model = (st.session_state.get("ollama_model") or "").strip() or None
 
 
@@ -4902,9 +4955,16 @@ def build_team(
     mlflow_artifact_root: str | None,
     mlflow_experiment_name: str,
     debug_mode: bool = False,
+    anthropic_api_key: str | None = None,
 ):
     llm_provider = (llm_provider or "OpenAI").strip()
-    if llm_provider.lower() == "ollama":
+    if llm_provider.lower() == "anthropic":
+        # `temperature` is deliberately not set: current Claude models reject it.
+        llm = make_anthropic_chat_model(
+            model=model_name,
+            api_key=anthropic_api_key,
+        )
+    elif llm_provider.lower() == "ollama":
         if ChatOllama is None:
             raise RuntimeError(
                 "Ollama provider selected but `langchain-ollama` is not installed."
@@ -5873,10 +5933,11 @@ prompt = (
     pending_prompt if pending_prompt else st.chat_input("Ask the data science team...")
 )
 if prompt:
-    if llm_provider_selected == "OpenAI":
+    if llm_provider_selected in ("OpenAI", "Anthropic"):
         if not resolved_api_key or key_status == "bad":
             st.error(
-                "OpenAI API key is required and must be valid. Enter it in the sidebar."
+                f"{llm_provider_selected} API key is required and must be valid. "
+                "Enter it in the sidebar."
             )
             st.stop()
     else:
@@ -5961,6 +6022,9 @@ if prompt:
             st.session_state.get("mlflow_artifact_root"),
             st.session_state.get("mlflow_experiment_name", "H2O AutoML"),
             debug_mode=bool(st.session_state.get("debug_mode", False)),
+            anthropic_api_key=(
+                resolved_api_key if llm_provider_selected == "Anthropic" else None
+            ),
         )
         try:
             # If LangGraph memory is enabled, pass only the new user message.
