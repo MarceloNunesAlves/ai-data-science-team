@@ -28,9 +28,15 @@ setup(
     packages=find_packages(),
     install_requires=parse_requirements("requirements.txt"),
     extras_require={
-        "machine_learning": ["h2o", "mlflow"],
+        "machine_learning": ["h2o >= 3.46.0.12", "mlflow >= 3.15.1"],
         "data_science": ["pytimetk", "missingno", "sweetviz"],
-        "all": ["h2o", "mlflow", "pytimetk", "missingno", "sweetviz"],
+        "all": [
+            "h2o >= 3.46.0.12",
+            "mlflow >= 3.15.1",
+            "pytimetk",
+            "missingno",
+            "sweetviz",
+        ],
     },
     python_requires=">=3.9",
     classifiers=[

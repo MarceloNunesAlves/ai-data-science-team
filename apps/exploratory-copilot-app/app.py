@@ -14,7 +14,7 @@ import pandas as pd
 from pathlib import Path
 import html
 
-from langchain_community.chat_message_histories import StreamlitChatMessageHistory
+from ai_data_science_team.utils.streamlit import StreamlitChatMessageHistory
 from langchain_openai import ChatOpenAI
 
 from ai_data_science_team.ds_agents import EDAToolsAgent

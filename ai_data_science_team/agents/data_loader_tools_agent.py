@@ -27,7 +27,7 @@ from ai_data_science_team.tools.data_loader import (
     get_file_info,
     search_files_by_pattern,
 )
-from ai_data_science_team.utils.messages import get_tool_call_names
+from ai_data_science_team.utils.messages import get_message_text, get_tool_call_names
 
 AGENT_NAME = "data_loader_tools_agent"
 
@@ -190,7 +190,7 @@ class DataLoaderToolsAgent(BaseAgent):
         """
         pretty_print = "\n\n".join(
             [
-                f"### {msg.type.upper()}\n\nID: {msg.id}\n\nContent:\n\n{msg.content}"
+                f"### {msg.type.upper()}\n\nID: {msg.id}\n\nContent:\n\n{get_message_text(msg)}"
                 for msg in self.response["internal_messages"]
             ]
         )

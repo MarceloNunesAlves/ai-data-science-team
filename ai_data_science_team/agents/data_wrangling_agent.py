@@ -34,7 +34,10 @@ from ai_data_science_team.utils.regex import (
 from ai_data_science_team.tools.dataframe import get_dataframe_summary
 from ai_data_science_team.utils.logging import log_ai_function, log_ai_error
 from ai_data_science_team.utils.sandbox import run_code_sandboxed_subprocess
-from ai_data_science_team.utils.messages import get_last_user_message_content
+from ai_data_science_team.utils.messages import (
+    get_last_user_message_content,
+    get_message_text,
+)
 
 # Setup Logging Path
 AGENT_NAME = "data_wrangling_agent"
@@ -726,7 +729,7 @@ def make_data_wrangling_agent(
 
         return {
             "recommended_steps": format_recommended_steps(
-                recommended_steps.content.strip(),
+                get_message_text(recommended_steps).strip(),
                 heading="# Recommended Data Wrangling Steps:",
             ),
             "all_datasets_summary": all_datasets_summary_str,

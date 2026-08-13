@@ -4,7 +4,7 @@ from langgraph.types import interrupt, Command
 from langgraph.graph.state import CompiledStateGraph
 
 from langchain_core.runnables import RunnableConfig
-from langgraph.pregel.types import StreamMode
+from langgraph.types import StreamMode
 
 import pandas as pd
 import sqlalchemy as sql
@@ -18,6 +18,7 @@ from ai_data_science_team.utils.regex import (
     add_comments_to_top,
     remove_consecutive_duplicates,
 )
+from ai_data_science_team.utils.messages import get_message_text
 
 from IPython.display import Image, display
 import pandas as pd
@@ -850,7 +851,9 @@ def node_func_explain_agent_code(
         response = llm.invoke(prompt)
 
         # Prepare the success message
-        message = AIMessage(content=f"{success_prefix}{response.content}", role=role)
+        message = AIMessage(
+            content=f"{success_prefix}{get_message_text(response)}", role=role
+        )
         return {"messages": [message]}
     else:
         # Return an error message if there was a problem with the code

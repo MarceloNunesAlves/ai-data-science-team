@@ -41,7 +41,10 @@ from ai_data_science_team.tools.dataframe import get_dataframe_summary
 from ai_data_science_team.utils.logging import log_ai_function, log_ai_error
 from ai_data_science_team.utils.plotly import plotly_from_dict
 from ai_data_science_team.utils.sandbox import run_code_sandboxed_subprocess
-from ai_data_science_team.utils.messages import get_last_user_message_content
+from ai_data_science_team.utils.messages import (
+    get_last_user_message_content,
+    get_message_text,
+)
 
 # Setup
 AGENT_NAME = "data_visualization_agent"
@@ -1004,7 +1007,7 @@ Use an appropriate chart type based on column types (categorical vs numeric). De
 
         return {
             "recommended_steps": format_recommended_steps(
-                recommended_steps.content.strip(),
+                get_message_text(recommended_steps).strip(),
                 heading="# Recommended Data Visualization Steps:",
             ),
             "all_datasets_summary": all_datasets_summary_str,

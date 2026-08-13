@@ -35,7 +35,10 @@ from ai_data_science_team.utils.regex import (
 )
 from ai_data_science_team.tools.dataframe import get_dataframe_summary
 from ai_data_science_team.utils.logging import log_ai_function, log_ai_error
-from ai_data_science_team.utils.messages import get_last_user_message_content
+from ai_data_science_team.utils.messages import (
+    get_last_user_message_content,
+    get_message_text,
+)
 from ai_data_science_team.tools.h2o import H2O_AUTOML_DOCUMENTATION
 
 AGENT_NAME = "h2o_ml_agent"
@@ -565,7 +568,7 @@ def make_h2o_ml_agent(
 
         return {
             "recommended_steps": format_recommended_steps(
-                recommended_steps.content.strip(), heading="# Recommended ML Steps:"
+                get_message_text(recommended_steps).strip(), heading="# Recommended ML Steps:"
             ),
             "all_datasets_summary": all_datasets_summary_str,
         }

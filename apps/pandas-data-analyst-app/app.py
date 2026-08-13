@@ -14,7 +14,7 @@ import pandas as pd
 import plotly.io as pio
 import json
 
-from langchain_community.chat_message_histories import StreamlitChatMessageHistory
+from ai_data_science_team.utils.streamlit import StreamlitChatMessageHistory
 from langchain_openai import ChatOpenAI
 
 from ai_data_science_team import (

@@ -26,7 +26,7 @@ from ai_data_science_team.tools.eda import (
     generate_sweetviz_report,
     generate_dtale_report,
 )
-from ai_data_science_team.utils.messages import get_tool_call_names
+from ai_data_science_team.utils.messages import get_message_text, get_tool_call_names
 
 
 AGENT_NAME = "exploratory_data_analyst_agent"
@@ -186,7 +186,7 @@ class EDAToolsAgent(BaseAgent):
         """
         pretty_print = "\n\n".join(
             [
-                f"### {msg.type.upper()}\n\nID: {msg.id}\n\nContent:\n\n{msg.content}"
+                f"### {msg.type.upper()}\n\nID: {msg.id}\n\nContent:\n\n{get_message_text(msg)}"
                 for msg in self.response["internal_messages"]
             ]
         )
@@ -444,7 +444,7 @@ def make_eda_tools_agent(
                     summary_snippet = str(last_tool_artifact)[:1000]
                 if summary_snippet:
                     last_ai_message = AIMessage(
-                        content=f"{last_ai_message.content}\n\nArtifact preview:\n{summary_snippet}",
+                        content=f"{get_message_text(last_ai_message)}\n\nArtifact preview:\n{summary_snippet}",
                         name=AGENT_NAME,
                     )
             except Exception:

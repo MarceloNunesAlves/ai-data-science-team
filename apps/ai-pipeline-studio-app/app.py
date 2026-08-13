@@ -21,7 +21,7 @@ import plotly.io as pio
 import streamlit as st
 import streamlit.components.v1 as components
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
-from langchain_community.chat_message_histories import StreamlitChatMessageHistory
+from ai_data_science_team.utils.streamlit import StreamlitChatMessageHistory
 from langchain_openai import ChatOpenAI
 
 try:

@@ -42,7 +42,7 @@ from ai_data_science_team.tools.mlflow import (
     mlflow_tracking_info,
     mlflow_ui_status,
 )
-from ai_data_science_team.utils.messages import get_tool_call_names
+from ai_data_science_team.utils.messages import get_message_text, get_tool_call_names
 
 AGENT_NAME = "mlflow_tools_agent"
 
@@ -276,7 +276,7 @@ class MLflowToolsAgent(BaseAgent):
         """
         pretty_print = "\n\n".join(
             [
-                f"### {msg.type.upper()}\n\nID: {msg.id}\n\nContent:\n\n{msg.content}"
+                f"### {msg.type.upper()}\n\nID: {msg.id}\n\nContent:\n\n{get_message_text(msg)}"
                 for msg in self.response["internal_messages"]
             ]
         )
